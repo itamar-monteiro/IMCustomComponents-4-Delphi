@@ -71,7 +71,7 @@ begin
   FBackgroundColor:= $2D2D2D;
   FTextColor      := clWhite;
   FDisplayTime    := 3000;
-  FPosition       := tpBottom;
+  FPosition       := tpTop;
   FFont           := TFont.Create;
   FFont.Name      := 'Segoe UI';
   FFont.Size      := 9;
@@ -374,72 +374,97 @@ var
   Size: TSize;
   GDFontFamily: TGPFontFamily;
   ASpace: Integer;
+  MonitorRect: TRect;
 begin
-  FActiveControl:= TControl(Sender);
-  FText         := FActiveControl.Hint;
+  FActiveControl := TControl(Sender);
+  FText := FActiveControl.Hint;
 
   if FText = '' then Exit;
 
-  ASpace      := 10;
-  GDFontFamily:= TGPFontFamily.Create(FFont.Name);
-  Size := CalculateHTMLSize(FText, GDFontFamily, FFont.Size);
-  GDFontFamily.Free;
+  ASpace := 10;
+  GDFontFamily := TGPFontFamily.Create(FFont.Name);
+  try
+    Size := CalculateHTMLSize(FText, GDFontFamily, FFont.Size);
+  finally
+    GDFontFamily.Free;
+  end;
 
+  // Define dimensões da janela do Tooltip
   if FPosition in [tpTop, tpBottom] then
-    begin
-      FHintWindow.Width := Size.cx + 25;
-      FHintWindow.Height:= Size.cy + 15 + ASpace;
-    end
+  begin
+    FHintWindow.Width := Size.cx + 25;
+    FHintWindow.Height := Size.cy + 15 + ASpace;
+  end
   else
-    begin
-      FHintWindow.Width := Size.cx + 25 + ASpace;
-      FHintWindow.Height:= Size.cy + 15;
-    end;
+  begin
+    FHintWindow.Width := Size.cx + 25 + ASpace;
+    FHintWindow.Height := Size.cy + 15;
+  end;
 
-  P:= FActiveControl.ClientToScreen(Point(0, 0));
+  // Coordenada global do controle
+  P := FActiveControl.ClientToScreen(Point(0, 0));
 
+  // Cálculo da posição alvo inicial baseado na propriedade Position
   case FPosition of
     tpBottom:
-      begin
-        FTargetPos.X:= P.X + (FActiveControl.Width div 2) - (FHintWindow.Width div 2);
-        FTargetPos.Y:= P.Y + FActiveControl.Height + 2;
-      end;
-
+    begin
+      FTargetPos.X := P.X + (FActiveControl.Width div 2) - (FHintWindow.Width div 2);
+      FTargetPos.Y := P.Y + FActiveControl.Height + 2;
+    end;
     tpTop:
-      begin
-        FTargetPos.X:= P.X + (FActiveControl.Width div 2) - (FHintWindow.Width div 2);
-        FTargetPos.Y:= P.Y - FHintWindow.Height - 2;
-      end;
-
+    begin
+      FTargetPos.X := P.X + (FActiveControl.Width div 2) - (FHintWindow.Width div 2);
+      FTargetPos.Y := P.Y - FHintWindow.Height - 2;
+    end;
     tpLeft:
-      begin
-        FTargetPos.X:= P.X - FHintWindow.Width - 2;
-        FTargetPos.Y:= P.Y + (FActiveControl.Height div 2) - (FHintWindow.Height div 2);
-      end;
-
+    begin
+      FTargetPos.X := P.X - FHintWindow.Width - 2;
+      FTargetPos.Y := P.Y + (FActiveControl.Height div 2) - (FHintWindow.Height div 2);
+    end;
     tpRight:
-      begin
-        FTargetPos.X:= P.X + FActiveControl.Width + 2;
-        FTargetPos.Y := P.Y + (FActiveControl.Height div 2) - (FHintWindow.Height div 2);
-      end;
+    begin
+      FTargetPos.X := P.X + FActiveControl.Width + 2;
+      FTargetPos.Y := P.Y + (FActiveControl.Height div 2) - (FHintWindow.Height div 2);
+    end;
   end;
 
-  FCurrentPos:= FTargetPos;
+  // --- Lógica de Prevenção de Corte (Monitor Aware) ---
+  MonitorRect := Screen.MonitorFromPoint(P).WorkAreaRect;
 
+  // Ajuste Horizontal
+  if FTargetPos.X < MonitorRect.Left then
+    FTargetPos.X := MonitorRect.Left + 5
+  else if (FTargetPos.X + FHintWindow.Width) > MonitorRect.Right then
+    FTargetPos.X := MonitorRect.Right - FHintWindow.Width - 5;
+
+  // Ajuste Vertical
+  if FTargetPos.Y < MonitorRect.Top then
+    FTargetPos.Y := MonitorRect.Top + 5
+  else if (FTargetPos.Y + FHintWindow.Height) > MonitorRect.Bottom then
+    FTargetPos.Y := MonitorRect.Bottom - FHintWindow.Height - 5;
+  // ----------------------------------------------------
+
+  FCurrentPos := FTargetPos;
+
+  // Define o ponto de partida da animação (offset)
   case FPosition of
-    tpBottom: FCurrentPos.Y:= FTargetPos.Y + 15;
-    tpTop:    FCurrentPos.Y:= FTargetPos.Y - 15;
-    tpLeft:   FCurrentPos.X:= FTargetPos.X - 15;
-    tpRight:  FCurrentPos.X:= FTargetPos.X + 15;
+    tpBottom: FCurrentPos.Y := FTargetPos.Y + 15;
+    tpTop:    FCurrentPos.Y := FTargetPos.Y - 15;
+    tpLeft:   FCurrentPos.X := FTargetPos.X - 15;
+    tpRight:  FCurrentPos.X := FTargetPos.X + 15;
   end;
 
-  FAlpha:= 0;
+  FAlpha := 0;
   FHintWindow.SetBounds(FCurrentPos.X, FCurrentPos.Y, FHintWindow.Width, FHintWindow.Height);
   FHintWindow.AlphaBlendValue := 0;
-  FHintWindow.Show;
-  FAnimationTimer.Enabled:= True;
-  FTimerClose.Interval   := FDisplayTime;
-  FTimerClose.Enabled    := True;
+
+  // Garante que o formulário seja exibido sem roubar o foco
+  ShowWindow(FHintWindow.Handle, SW_SHOWNOACTIVATE);
+  FHintWindow.Visible := True;
+
+  FAnimationTimer.Enabled := True;
+  FTimerClose.Interval    := FDisplayTime;
+  FTimerClose.Enabled     := True;
 end;
 
 procedure TIMTooltip.OnTargetMouseLeave(Sender: TObject);
