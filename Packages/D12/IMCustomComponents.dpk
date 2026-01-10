@@ -1,6 +1,7 @@
 package IMCustomComponents;
 
 {$R *.res}
+{$R 'resources.res'}
 {$IFDEF IMPLICITBUILDING This IFDEF should not be used by users}
 {$ALIGN 8}
 {$ASSERTIONS ON}
@@ -29,8 +30,6 @@ package IMCustomComponents;
 {$LIBSUFFIX '290'}
 {$IMPLICITBUILD ON}
 
-{$R resources.res}
-
 requires
   rtl,
   vcl,
@@ -51,6 +50,7 @@ contains
   Vcl.IMRadioButton in '..\..\Sources\Vcl.IMRadioButton.pas',
   Vcl.IMCurrencyEdit in '..\..\Sources\Vcl.IMCurrencyEdit.pas',
   Vcl.IMDatePicker in '..\..\Sources\Vcl.IMDatePicker.pas',
-  Png2Array in '..\..\Sources\Png2Array.pas';
+  Png2Array in '..\..\Sources\Png2Array.pas',
+  Vcl.IMTooltip in '..\..\Sources\Vcl.IMTooltip.pas';
 
 end.

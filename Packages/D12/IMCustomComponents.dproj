@@ -124,6 +124,7 @@
         <DCCReference Include="..\..\Sources\Vcl.IMCurrencyEdit.pas"/>
         <DCCReference Include="..\..\Sources\Vcl.IMDatePicker.pas"/>
         <DCCReference Include="..\..\Sources\Png2Array.pas"/>
+        <DCCReference Include="..\..\Sources\Vcl.IMTooltip.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

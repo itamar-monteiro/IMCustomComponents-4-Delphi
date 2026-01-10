@@ -15,7 +15,8 @@ uses
   Vcl.IMButton,
   Vcl.IMRadioButton,
   Vcl.IMCurrencyEdit,
-  Vcl.IMDatePicker;
+  Vcl.IMDatePicker,
+  Vcl.IMTooltip;
 
   procedure register;
 
@@ -34,7 +35,8 @@ begin
      TIMRadioButton,
      TIMButton,
      TIMCurrencyEdit,
-     TIMDatePicker
+     TIMDatePicker,
+     TIMTooltip
   ]);
 end;
 
