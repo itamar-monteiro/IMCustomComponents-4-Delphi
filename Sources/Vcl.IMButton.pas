@@ -86,6 +86,8 @@ type
     property ImageIndex: Integer read FImageIndex write SetImageIndex default -1;
     property Spacing: Integer read FSpacing write SetSpacing default 4;
     property Caption;
+    property Hint;
+    property ShowHint;
     property Font;
     property OnClick;
     property Enabled;
@@ -492,6 +494,7 @@ end;
 
 procedure TIMButton.CMMouseEnter(var Message: TMessage);
 begin
+  inherited;
   if Enabled then
   begin
     FIsHovered    := True;
@@ -501,6 +504,7 @@ end;
 
 procedure TIMButton.CMMouseLeave(var Message: TMessage);
 begin
+  inherited;
   FIsHovered    := False;
   FTimer.Enabled:= True;
 end;

@@ -44,6 +44,7 @@ type
     procedure RenderStyledText(Graphics: TGPGraphics; const Text: string; Rect: TGPRectF;
     GDFontFamily: TGPFontFamily; FontSize: Single; Brush: TGPBrush);
     function CalculateHTMLSize(const Text: string; GDFontFamily: TGPFontFamily; FontSize: Single): TSize;
+    procedure SetPosition(const Value: TTooltipPosition);
   protected
     procedure Notification(AComponent: TComponent; Operation: TOperation); override;
     procedure Loaded; override;
@@ -57,7 +58,7 @@ type
     property BackgroundColor: TColor read FBackgroundColor write FBackgroundColor default $2D2D2D;
     property TextColor: TColor read FTextColor write FTextColor default clWhite;
     property Font: TFont read FFont write SetFont;
-    property Position: TTooltipPosition read FPosition write FPosition default tpBottom;
+    property Position: TTooltipPosition read FPosition write SetPosition default tpTop;
     property DisplayTime: Integer read FDisplayTime write FDisplayTime default 3000;
   end;
 
@@ -104,6 +105,17 @@ end;
 procedure TIMTooltip.SetFont(const Value: TFont);
 begin
   FFont.Assign(Value);
+end;
+
+procedure TIMTooltip.SetPosition(const Value: TTooltipPosition);
+begin
+  if FPosition <> Value then
+  begin
+    FPosition:= Value;
+    // Se o tooltip estiver visível, podemos forçar um reposicionamento ou apenas fechar
+    if Assigned(FHintWindow) and FHintWindow.Visible then
+      FHintWindow.Hide;
+  end;
 end;
 
 procedure TIMTooltip.RenderStyledText(Graphics: TGPGraphics; const Text: string; Rect: TGPRectF; GDFontFamily: TGPFontFamily;
@@ -336,7 +348,10 @@ begin
 
     RenderStyledText(Graphics, FText, R, GDFontFamily, FFont.Size, TextBrush);
 
-    Path.Free; Brush.Free; TextBrush.Free; GDFontFamily.Free;
+    Path.Free;
+    Brush.Free;
+    TextBrush.Free;
+    GDFontFamily.Free;
   finally
     Graphics.Free;
   end;
@@ -376,33 +391,33 @@ var
   ASpace: Integer;
   MonitorRect: TRect;
 begin
-  FActiveControl := TControl(Sender);
-  FText := FActiveControl.Hint;
+  FActiveControl:= TControl(Sender);
+  FText         := FActiveControl.Hint;
 
   if FText = '' then Exit;
 
-  ASpace := 10;
-  GDFontFamily := TGPFontFamily.Create(FFont.Name);
+  ASpace      := 10;
+  GDFontFamily:= TGPFontFamily.Create(FFont.Name);
   try
-    Size := CalculateHTMLSize(FText, GDFontFamily, FFont.Size);
+    Size:= CalculateHTMLSize(FText, GDFontFamily, FFont.Size);
   finally
     GDFontFamily.Free;
   end;
 
   // Define dimensões da janela do Tooltip
   if FPosition in [tpTop, tpBottom] then
-  begin
-    FHintWindow.Width := Size.cx + 25;
-    FHintWindow.Height := Size.cy + 15 + ASpace;
-  end
+    begin
+      FHintWindow.Width := Size.cx + 25;
+      FHintWindow.Height:= Size.cy + 15 + ASpace;
+    end
   else
-  begin
-    FHintWindow.Width := Size.cx + 25 + ASpace;
-    FHintWindow.Height := Size.cy + 15;
-  end;
+    begin
+      FHintWindow.Width := Size.cx + 25 + ASpace;
+      FHintWindow.Height:= Size.cy + 15;
+    end;
 
   // Coordenada global do controle
-  P := FActiveControl.ClientToScreen(Point(0, 0));
+  P:= FActiveControl.ClientToScreen(Point(0, 0));
 
   // Cálculo da posição alvo inicial baseado na propriedade Position
   case FPosition of
@@ -428,23 +443,23 @@ begin
     end;
   end;
 
-  // --- Lógica de Prevenção de Corte (Monitor Aware) ---
-  MonitorRect := Screen.MonitorFromPoint(P).WorkAreaRect;
+  // Prevenção de Corte (Monitor Aware)
+  MonitorRect:= Screen.MonitorFromPoint(P).WorkAreaRect;
 
   // Ajuste Horizontal
   if FTargetPos.X < MonitorRect.Left then
     FTargetPos.X := MonitorRect.Left + 5
   else if (FTargetPos.X + FHintWindow.Width) > MonitorRect.Right then
-    FTargetPos.X := MonitorRect.Right - FHintWindow.Width - 5;
+    FTargetPos.X:= MonitorRect.Right - FHintWindow.Width - 5;
 
   // Ajuste Vertical
   if FTargetPos.Y < MonitorRect.Top then
-    FTargetPos.Y := MonitorRect.Top + 5
+    FTargetPos.Y:= MonitorRect.Top + 5
   else if (FTargetPos.Y + FHintWindow.Height) > MonitorRect.Bottom then
-    FTargetPos.Y := MonitorRect.Bottom - FHintWindow.Height - 5;
+    FTargetPos.Y:= MonitorRect.Bottom - FHintWindow.Height - 5;
   // ----------------------------------------------------
 
-  FCurrentPos := FTargetPos;
+  FCurrentPos:= FTargetPos;
 
   // Define o ponto de partida da animação (offset)
   case FPosition of
@@ -460,11 +475,11 @@ begin
 
   // Garante que o formulário seja exibido sem roubar o foco
   ShowWindow(FHintWindow.Handle, SW_SHOWNOACTIVATE);
-  FHintWindow.Visible := True;
+  FHintWindow.Visible:= True;
 
-  FAnimationTimer.Enabled := True;
-  FTimerClose.Interval    := FDisplayTime;
-  FTimerClose.Enabled     := True;
+  FAnimationTimer.Enabled:= True;
+  FTimerClose.Interval   := FDisplayTime;
+  FTimerClose.Enabled    := True;
 end;
 
 procedure TIMTooltip.OnTargetMouseLeave(Sender: TObject);

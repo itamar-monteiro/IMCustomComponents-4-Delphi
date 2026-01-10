@@ -314,12 +314,14 @@ end;
 
 procedure TIMRadioButton.CMMouseEnter(var Message: TMessage);
 begin
+  inherited;
   FIsHovered:= True;
   FAnimationTimer.Enabled:= True;
 end;
 
 procedure TIMRadioButton.CMMouseLeave(var Message: TMessage);
 begin
+  inherited;
   FIsHovered:= False;
   FAnimationTimer.Enabled:= True;
 end;
