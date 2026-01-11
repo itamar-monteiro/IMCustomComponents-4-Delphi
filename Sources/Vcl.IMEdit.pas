@@ -23,6 +23,14 @@ type
     FIsFocused: Boolean;
     FErrorMode: Boolean;
     FErrorColor: TColor;
+    FNumbersOnly: Boolean;
+    FTabStop: Boolean;
+    FMaxLength: Integer;
+    FPasswordChar: Char;
+    FReadOnly: Boolean;
+    FTextHint: string;
+    FCharCase: TEditCharCase;
+    FAlignment: TAlignment;
     procedure SetErrorMode(const Value: Boolean);
     procedure SetBorderColor(const Value: TColor);
     procedure SetBGColor(const Value: TColor);
@@ -32,6 +40,14 @@ type
     procedure EditEnter(Sender: TObject);
     procedure EditExit(Sender: TObject);
     procedure EditChange(Sender: TObject);
+    procedure SetNumbersOnly(const Value: Boolean);
+    procedure setMaxLength(const Value: Integer);
+    procedure SetPasswordChar(const Value: Char);
+    procedure SetReadOnly(const Value: Boolean);
+    procedure SetTabStop(const Value: Boolean);
+    procedure SetTextHint(const Value: string);
+    procedure SetCharCase(const Value: TEditCharCase);
+    procedure SetAlignment(const Value: TAlignment);
   protected
     procedure Paint; override;
     procedure Resize; override;
@@ -44,6 +60,7 @@ type
   published
     property Text;
     property AutoSize;
+    property Alignment: TAlignment read FAlignment write SetAlignment default taLeftJustify;
     property BorderColor: TColor read FBorderColor write SetBorderColor default $D1D5DB;
     property BorderRadius: Integer read FBorderRadius write FBorderRadius default 8;
     property FocusedBorderColor: TColor read FFocusedBorderColor write FFocusedBorderColor default $3B82F6;
@@ -54,6 +71,13 @@ type
     property Enabled;
     property ErrorMode: Boolean read FErrorMode write SetErrorMode default False;
     property ErrorColor: TColor read FErrorColor write FErrorColor default $4242EF; // Tailwind Red-500
+    property NumbersOnly: Boolean read FNumbersOnly write SetNumbersOnly default False;
+    property TextHint: string read FTextHint write SetTextHint;
+    property TabStop: Boolean read FTabStop write SetTabStop default True;
+    property ReadOnly: Boolean read FReadOnly write SetReadOnly default False;
+    property PasswordChar: Char read FPasswordChar write SetPasswordChar default #0;
+    property MaxLength: Integer read FMaxLength write setMaxLength default 0;
+    property CharCase: TEditCharCase read FCharCase write SetCharCase default TEditCharCase.ecNormal;
   end;
 
 implementation
@@ -61,7 +85,7 @@ implementation
 constructor TIMEdit.Create(AOwner: TComponent);
 begin
   inherited;
-  Width := 230;
+  Width := 135;
   Height:= 35;
   AutoSize:= False;
   FBorderColor       := $D1D5DB;
@@ -69,14 +93,31 @@ begin
   FBGColor           := clWhite;
   FFocusedBGColor    := clWhite;
   FCurrentBorderColor:= FBorderColor;
+  FErrorColor        := $4242EF;
   FBorderRadius      := 8;
   Color              := clWhite;
+  FNumbersOnly       := False;
+  FTextHint          := '';
+  FTabStop           := True;
+  FReadOnly          := False;
+  FPasswordChar      := #0;
+  FMaxLength         := 0;
+  FCharCase          := TEditCharCase.ecNormal;
+  FAlignment         := TAlignment.taLeftJustify;
 
   // Criando o Edit interno (Onde o usuário digita)
   FEdit            := TEdit.Create(Self);
   FEdit.Parent     := Self;
   FEdit.BorderStyle:= bsNone;
   FEdit.Color      := clWhite;
+  FEdit.NumbersOnly:= FNumbersOnly;
+  FEdit.TextHint   := FTextHint;
+  FEdit.TabStop    := FTabStop;
+  FEdit.ReadOnly   := FReadOnly;
+  FEdit.PasswordChar:= FPasswordChar;
+  FEdit.MaxLength  := FMaxLength;
+  FEdit.CharCase   := FCharCase;
+  Fedit.Alignment  := FAlignment;
   FEdit.OnEnter    := EditEnter;
   FEdit.OnExit     := EditExit;
   FEdit.OnChange   := EditChange;
@@ -199,6 +240,16 @@ begin
   Invalidate;
 end;
 
+procedure TIMEdit.SetCharCase(const Value: TEditCharCase);
+begin
+  if FCharCase <> Value then
+  begin
+    FCharCase:= Value;
+    FEdit.CharCase:= FCharCase;
+    Invalidate;
+  end;
+end;
+
 procedure TIMEdit.SetErrorMode(const Value: Boolean);
 begin
   if FErrorMode <> Value then
@@ -209,6 +260,75 @@ begin
     else
       FCurrentBorderColor:= FBorderColor;
     Invalidate;
+  end;
+end;
+
+procedure TIMEdit.setMaxLength(const Value: Integer);
+begin
+  if FMaxLength <> Value then
+  begin
+    FMaxLength:= Value;
+    FEdit.MaxLength:= FMaxLength;
+    Invalidate;
+  end;
+end;
+
+procedure TIMEdit.SetNumbersOnly(const Value: Boolean);
+begin
+  if FNumbersOnly <> Value then
+  begin
+    FNumbersOnly:= Value;
+    FEdit.NumbersOnly:= FNumbersOnly;
+    Invalidate;
+  end;
+end;
+
+procedure TIMEdit.SetPasswordChar(const Value: Char);
+begin
+  if FPasswordChar <> Value then
+  begin
+    FPasswordChar:= Value;
+    FEdit.PasswordChar:= FPasswordChar;
+    Invalidate;
+  end;
+end;
+
+procedure TIMEdit.SetReadOnly(const Value: Boolean);
+begin
+  if FReadOnly <> Value then
+  begin
+    FReadOnly:= Value;
+    FEdit.ReadOnly:= FReadOnly;
+    Invalidate;
+  end;
+end;
+
+procedure TIMEdit.SetTabStop(const Value: Boolean);
+begin
+  if FTabStop <> Value then
+  begin
+    FTabStop := Value;
+    FEdit.TabStop:= Value;
+  end;
+end;
+
+procedure TIMEdit.SetTextHint(const Value: string);
+begin
+  if FTextHint <> Value then
+  begin
+    FTextHint:= Value;
+    FEdit.TextHint:= FTextHint;
+    Invalidate;
+  end;
+end;
+
+procedure TIMEdit.SetAlignment(const Value: TAlignment);
+begin
+  if FAlignment <> Value then
+  begin
+    FAlignment:= Value;
+    FEdit.Alignment:= FAlignment;
+    Fedit.Invalidate;
   end;
 end;
 
